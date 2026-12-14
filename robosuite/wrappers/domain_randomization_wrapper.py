@@ -2,11 +2,11 @@
 This file implements a wrapper for facilitating domain randomization over
 robosuite environments.
 """
-import mujoco
 import numpy as np
 
 from robosuite.utils.log_utils import rs_assert
 from robosuite.utils.mjmod import CameraModder, DynamicsModder, LightingModder, TextureModder
+from robosuite.utils.mujoco_compat import is_mujoco_version
 from robosuite.wrappers import Wrapper
 
 DEFAULT_COLOR_ARGS = {
@@ -157,7 +157,7 @@ class DomainRandomizationWrapper(Wrapper):
 
         if self.randomize_color:
             rs_assert(
-                mujoco.__version__ == "3.1.1",
+                is_mujoco_version("3.1.1"),
                 (
                     "TextureModder requires mujoco version 3.1.1 to run. "
                     "Pending support for later versions. Alternatively, you can set randomize_color=False."

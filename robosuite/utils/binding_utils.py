@@ -24,7 +24,12 @@ import robosuite.macros as macros
 
 _SYSTEM = platform.system()
 if _SYSTEM == "Windows":
-    ctypes.WinDLL(os.path.join(os.path.dirname(mujoco.__file__), "mujoco.dll"))
+    # MuJoCo 4.x splits the Python bindings into ``mujoco-core`` / ``mujoco-studio`` / ``mujoco``
+    # metapackages, so ``mujoco.dll`` is not guaranteed to sit next to ``mujoco.__init__``.
+    # MuJoCo loads its own library on import; only preload the DLL when it is actually there.
+    _mujoco_dll = os.path.join(os.path.dirname(getattr(mujoco, "__file__", "") or ""), "mujoco.dll")
+    if os.path.exists(_mujoco_dll):
+        ctypes.WinDLL(_mujoco_dll)
 
 CUDA_VISIBLE_DEVICES = os.environ.get("CUDA_VISIBLE_DEVICES", "")
 if CUDA_VISIBLE_DEVICES != "":
@@ -505,6 +510,15 @@ class MjModel(metaclass=_MjModelMeta):
         with TemporaryDirectory() as td:
             filename = os.path.join(td, "model.xml")
             ret = mujoco.mj_saveLastXML(filename.encode(), self._model)
+            # Newer MuJoCo releases (>=3.16) report serialization failures through the return code,
+            # while older ones return None and may silently write nothing.
+            if (isinstance(ret, int) and ret != 0) or not os.path.exists(filename) or os.path.getsize(filename) == 0:
+                raise RuntimeError(
+                    f"Failed to serialize the current MuJoCo model to XML (mj_saveLastXML returned {ret!r}). "
+                    "This typically happens when the model has been modified at runtime with values that cannot be "
+                    "expressed in MJCF; newer MuJoCo releases report this as an error instead of silently writing an "
+                    "incomplete file."
+                )
             with open(filename) as f:
                 return f.read()
 

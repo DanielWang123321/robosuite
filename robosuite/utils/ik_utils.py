@@ -1,7 +1,6 @@
 from typing import Dict, List, Literal, Optional, Tuple
 
 import mujoco
-import mujoco.viewer
 import numpy as np
 
 import robosuite.utils.transform_utils as T

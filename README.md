@@ -7,6 +7,8 @@
 -------
 ## Latest Updates
 
+- [Unreleased] **MuJoCo 4.x support**: robosuite now supports MuJoCo `>=3.3.0,<5.0`, including the 4.x series (Python 3.11+; MuJoCo 4 dropped Python 3.10).
+
 - [10/28/2024] **v1.5**: Added support for diverse robot embodiments (including humanoids), custom robot composition, composite controllers (including whole body controllers), more teleoperation devices, photo-realistic rendering. [[release notes]](https://github.com/ARISE-Initiative/robosuite/releases/tag/v1.5.0) [[documentation]](http://robosuite.ai/docs/overview.html)
 
 - [11/15/2022] **v1.4**: Backend migration to DeepMind's official [MuJoCo Python binding](https://github.com/deepmind/mujoco), robot textures, and bug fixes :robot: [[release notes]](https://github.com/ARISE-Initiative/robosuite/releases/tag/v1.4.0) [[documentation]](http://robosuite.ai/docs/v1.4/)

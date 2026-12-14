@@ -18,7 +18,8 @@ setup(
         "numpy>=1.13.3",
         "numba>=0.49.1",
         "scipy>=1.2.3",
-        "mujoco>=3.3.0,<3.10",  # 3.10 changed mj_fullM signature; breaks controllers/parts/controller.py
+        "mujoco>=3.3.0,<5.0",  # supports 3.3-3.6 and 4.x; see robosuite/utils/mujoco_compat.py for API differences
+        "packaging",
         "qpsolvers[quadprog]>=4.3.1",
         "Pillow",
         "opencv-python",
@@ -34,7 +35,7 @@ setup(
     },
     eager_resources=["*"],
     include_package_data=True,
-    python_requires=">=3",
+    python_requires=">=3.10",
     description="robosuite: A Modular Simulation Framework and Benchmark for Robot Learning",
     author="Yuke Zhu",
     url="https://github.com/ARISE-Initiative/robosuite",

@@ -1,5 +1,3 @@
-from mujoco import viewer
-
 DEFAULT_FREE_CAM = {
     "lookat": [0, 0, 1],
     "distance": 2,
@@ -25,6 +23,15 @@ class MjviewerRenderer:
 
     def update(self):
         if self.viewer is None:
+            try:
+                from mujoco import viewer
+            except ImportError as exc:
+                raise ImportError(
+                    "The mjviewer renderer requires the full `mujoco` package, which provides `mujoco.viewer` "
+                    "and the GLFW bindings. It looks like only `mujoco-core` is installed; run "
+                    "`pip install mujoco` to install the full package."
+                ) from exc
+
             self.viewer = viewer.launch_passive(
                 self.env.sim.model._model,
                 self.env.sim.data._data,

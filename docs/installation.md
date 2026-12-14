@@ -1,5 +1,5 @@
 # Installation
-**robosuite** officially supports macOS and Linux on Python 3. It can be run with an on-screen display for visualization or in a headless mode for model training, with or without a GPU.
+**robosuite** officially supports macOS and Linux on Python 3.10+. It can be run with an on-screen display for visualization or in a headless mode for model training, with or without a GPU.
 
 The base installation requires the MuJoCo physics engine (with [mujoco](https://github.com/deepmind/mujoco), refer to link for troubleshooting the installation and further instructions) and [numpy](http://www.numpy.org/). To avoid interfering with system packages, it is recommended to install it under a virtual environment by first running `virtualenv -p python3 . && source bin/activate` or setting up a Conda environment by installing [Anaconda](https://www.anaconda.com/) and running `conda create -n robosuite python=3.10`.
 
@@ -22,6 +22,30 @@ The base installation requires the MuJoCo physics engine (with [mujoco](https://
 
    Mac users who wish to use the default mjviewer renderer need to prepend the "python" command with "mj": `mjpython ...`
    </div>
+
+### MuJoCo version support
+
+**robosuite** supports MuJoCo `>=3.3.0,<5.0`, including the 4.x series:
+
+| MuJoCo | Python |
+| --- | --- |
+| 3.3 – 3.6 | 3.10+ |
+| 4.0.x | 3.11+ (MuJoCo 4 dropped Python 3.10) |
+
+If you are upgrading an existing environment to MuJoCo 4.x, uninstall the old package first:
+
+```sh
+$ pip uninstall -y mujoco
+$ pip install "mujoco>=4.0.1"
+```
+
+Uninstalling first matters because MuJoCo 4 splits the Python bindings into `mujoco-core`, `mujoco-studio`, and the `mujoco` metapackage; a plain in-place upgrade can leave stale files behind. Install the `mujoco` metapackage (the default) rather than `mujoco-core` if you need the GLFW viewer (`mujoco.viewer`) or the classic OpenGL backends (`mujoco.egl`, `mujoco.osmesa`, `mujoco.glfw`) used by robosuite's renderers -- a core-only installation raises a descriptive error for these features.
+
+Additional notes for newer MuJoCo versions:
+
+- USD export is only supported for MuJoCo < 3.2. For newer releases (including 4.x), use the exporter shipped with MuJoCo instead.
+- Color randomization (`randomize_color=True` in `DomainRandomizationWrapper`) currently requires exactly MuJoCo 3.1.1.
+- For headless rendering, set `MUJOCO_GL=osmesa` (and `PYOPENGL_PLATFORM=osmesa` for OpenGL).
 
 ### Install from source
 

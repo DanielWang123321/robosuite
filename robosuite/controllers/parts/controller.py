@@ -1,10 +1,10 @@
 import abc
 from collections.abc import Iterable
 
-import mujoco
 import numpy as np
 
 import robosuite.macros as macros
+from robosuite.utils.mujoco_compat import full_mass_matrix
 
 
 class Controller(object, metaclass=abc.ABCMeta):
@@ -223,9 +223,7 @@ class Controller(object, metaclass=abc.ABCMeta):
             self.joint_pos = np.array(self.sim.data.qpos[self.qpos_index])
             self.joint_vel = np.array(self.sim.data.qvel[self.qvel_index])
 
-            mass_matrix = np.ndarray(shape=(self.sim.model.nv, self.sim.model.nv), dtype=np.float64, order="C")
-            mujoco.mj_fullM(self.sim.model._model, mass_matrix, self.sim.data.qM)
-            mass_matrix = np.reshape(mass_matrix, (len(self.sim.data.qvel), len(self.sim.data.qvel)))
+            mass_matrix = full_mass_matrix(self.sim.model._model, self.sim.data._data)
             self.mass_matrix = mass_matrix[self.qvel_index, :][:, self.qvel_index]
 
             # Clear self.new_update

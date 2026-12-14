@@ -20,10 +20,11 @@ import robosuite as suite
 from robosuite.controllers import load_composite_controller_config
 from robosuite.controllers.composite.composite_controller import WholeBody
 from robosuite.utils.log_utils import ROBOSUITE_DEFAULT_LOGGER
+from robosuite.utils.mujoco_compat import is_mujoco_version
 from robosuite.utils.usd import exporter
 from robosuite.wrappers import VisualizationWrapper
 
-if mujoco.__version__ == "3.1.1" and np.__version__[0] == "2":
+if is_mujoco_version("3.1.1") and np.__version__[0] == "2":
     ROBOSUITE_DEFAULT_LOGGER.warning("If using mujoco==3.1.1, please use numpy < 2 for rendering with USD.")
 
 if __name__ == "__main__":

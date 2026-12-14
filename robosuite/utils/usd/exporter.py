@@ -14,6 +14,8 @@
 # ==============================================================================
 """USD exporter."""
 
+from __future__ import annotations
+
 import os
 from typing import List, Optional, Tuple, Union
 
@@ -28,24 +30,33 @@ except ImportError:
 import scipy
 import termcolor
 import tqdm
-from mujoco import _enums, _functions, _structs
+from packaging.version import Version
 from PIL import Image as im
 from PIL import ImageOps
+
+try:
+    from mujoco import _enums, _functions, _structs
+except ImportError:  # MuJoCo 4.x no longer exposes the private binding modules used below
+    _enums = _functions = _structs = None
 
 import robosuite.utils.usd.camera as camera_module
 import robosuite.utils.usd.lights as light_module
 import robosuite.utils.usd.objects as object_module
 import robosuite.utils.usd.shapes as shapes_module
 from robosuite.utils.log_utils import ROBOSUITE_DEFAULT_LOGGER
+from robosuite.utils.mujoco_compat import mujoco_version
 
 PRIMARY_CAMERA_NAME = "primary_camera"
 
-if mujoco.__version__[0] == "3" and int(mujoco.__version__[2]) >= 2:
+# This exporter is built on MuJoCo's private bindings, which changed after 3.2. Newer releases
+# (including MuJoCo 4.x) should use the exporter shipped with MuJoCo instead.
+_USD_EXPORTER_SUPPORTED = _structs is not None and mujoco_version() < Version("3.2")
+
+if not _USD_EXPORTER_SUPPORTED:
     ROBOSUITE_DEFAULT_LOGGER.warning(
-        "If using later versions of mujoco, please use the exporter in the mujoco repository: "
+        "The robosuite USD exporter only supports MuJoCo < 3.2. Please use the exporter in the mujoco repository: "
         + "https://github.com/google-deepmind/mujoco/blob/main/python/mujoco/usd/exporter.py"
     )
-    exit(0)
 
 
 class USDExporter:
@@ -85,6 +96,14 @@ class USDExporter:
             stage: predefined stage to add objects in the scene to.
             verbose: decides whether to print updates.
         """
+
+        if not _USD_EXPORTER_SUPPORTED:
+            raise RuntimeError(
+                "The robosuite USD exporter does not support the installed MuJoCo version "
+                f"({mujoco.__version__}); it requires MuJoCo < 3.2. For newer MuJoCo releases "
+                "(including 4.x), please use the exporter in the mujoco repository: "
+                "https://github.com/google-deepmind/mujoco/blob/main/python/mujoco/usd/exporter.py"
+            )
 
         self.model = model
         self.max_geom = max_geom

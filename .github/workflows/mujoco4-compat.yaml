@@ -1,0 +1,70 @@
+name: mujoco4-compat
+
+on:
+  push:
+    branches: [ "main", "master", "feat/mujoco-4-compat" ]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+
+    runs-on: ubuntu-latest
+    # MuJoCo 4.x jobs are experimental for now; make them required once they are green.
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python-version: "3.10"
+            mujoco-version: "3.6.0"
+            experimental: false
+          - python-version: "3.11"
+            mujoco-version: "3.6.0"
+            experimental: false
+          - python-version: "3.11"
+            mujoco-version: "4.0.1"
+            experimental: true
+          - python-version: "3.12"
+            mujoco-version: "4.0.1"
+            experimental: true
+
+    steps:
+    - uses: actions/checkout@v3
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+    - name: Install system dependencies
+      run: |
+        sudo apt update
+        sudo apt install -y libglx-mesa0 libgl1-mesa-dev libosmesa6-dev python3-opengl mesa-utils
+
+        python -m pip install --upgrade pip
+        pip install flake8 pytest
+
+    # MuJoCo 4.0 dropped Python 3.10, so only the 3.11/3.12 jobs install it.
+    - name: Install MuJoCo ${{ matrix.mujoco-version }}
+      run: |
+        pip install "mujoco==${{ matrix.mujoco-version }}"
+        python -c "import mujoco; print('MuJoCo', mujoco.__version__)"
+
+    - name: Install robosuite
+      run: |
+        pip install -e .
+        pip install mink==0.0.5
+        if [ -f requirements-extra.txt ]; then
+          pip install -r requirements-extra.txt
+          pip uninstall -y robosuite-models
+        fi
+    - name: Lint with flake8
+      run: |
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+    - name: Test with pytest
+      run: |
+        export PYOPENGL_PLATFORM="osmesa"
+        export MUJOCO_GL="osmesa"
+        export NUMBA_DISABLE_JIT=1
+        pytest tests/test_mujoco_compat.py tests/test_environments/test_all_environments.py

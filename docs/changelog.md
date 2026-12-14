@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **MuJoCo 4.x compatibility**:  
+  - Widened the MuJoCo requirement to `>=3.3.0,<5.0` and added a runtime compatibility layer (`robosuite.utils.mujoco_compat`) handling the 3.10 `mj_fullM` signature change and the 3.11 removal of `mjData.qM`.  
+  - Replaced fragile `mujoco.__version__` string comparisons with `packaging.version` based checks.  
+  - `MjModel.get_xml()` now reports `mj_saveLastXML` failures instead of returning an incomplete MJCF file.  
+  - Windows no longer assumes `mujoco.dll` lives next to the `mujoco` package, which breaks with the 4.x package split.  
+  - The `mjviewer` renderer now imports `mujoco.viewer` lazily and explains how to fix core-only installs; removed an unused `mujoco.viewer` import from the IK utilities.  
+  - The USD exporter now raises an actionable error for MuJoCo >= 3.2 (including 4.x) instead of crashing on private MuJoCo APIs.  
+  - Added `tests/test_mujoco_compat.py` and a `mujoco4-compat` CI workflow covering MuJoCo 3.6 and 4.0.1.  
+
 ## Version 1.5.2
 
 - **Bug Fixes**:  
